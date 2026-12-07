@@ -2152,7 +2152,7 @@ function wireEye(root){root.querySelectorAll('[data-eye]').forEach(b=>{b.onclick
 function card(inner,btn){return `<div class="admc">${inner}<button type="button" class="admb" data-go>${btn}</button><div class="adm-m"></div><button type="button" class="admx" data-x>Cancelar</button></div>`}
 function msg(root,text,kind){const m=root.querySelector('.adm-m');if(!m)return;m.className='adm-m'+(kind?' '+kind:'');m.textContent=text}
 function shake(root){const c=root.querySelector('.admc');if(!c)return;c.classList.remove('adm-shake');void c.offsetWidth;c.classList.add('adm-shake')}
-function errText(r,map){if(r.status===429)return 'Muitas tentativas. Aguarde '+((r.data&&r.data.minutes)||15)+' min.';if(r.status===0)return 'Não deu para conectar ao servidor.';return map[r.status]||'Erro inesperado. Tente de novo.'}
+function errText(r,map){if(r.data&&r.data.error==='config')return 'Servidor sem configuração: confira os Secrets e o ADM_KV no Cloudflare';if(r.status===429)return 'Muitas tentativas. Aguarde '+((r.data&&r.data.minutes)||15)+' min.';if(r.status===0)return 'Não deu para conectar ao servidor.';return map[r.status]||('Erro do servidor (código '+r.status+'). Veja o LEIA-ME-ADM.md, seção Diagnóstico.')}
 function overlay(id,inner,btn,handler){
  css();
  if($(id))return $(id);

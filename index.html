@@ -811,103 +811,88 @@ async function pwCreate(){const g=i=>document.getElementById(i).value||'';const 
 if(n!==sv.nick){sv.nick=n;save()}
 localStorage.setItem('x1cl',JSON.stringify({t:0}));await cloudPush(0,0);clClose();toast('🔒 Senha criada! Seu progresso está salvo na nuvem')}
 setTimeout(()=>{try{if(0)pwPrompt()}catch(e){}},2500);setTimeout(async()=>{try{const f=localStorage.getItem('x1cl');if(!f||!sv.nick)return;const sb=clSb();if(!sb)return;const r=await sb.auth.getSession(),u=r.data&&r.data.session&&r.data.session.user;if(!u)return;const q=await sb.from('x1_saves').select('updated_at').eq('uid',u.id).maybeSingle();const t=(JSON.parse(f)||{}).t||0;if(q.data&&new Date(q.data.updated_at).getTime()>t+15000){if(await clYes('Tem um progresso mais novo na nuvem (de outro aparelho). Carregar agora?','Carregar','Manter este'))cloudPull(0);else cloudPush(0,1)}}catch(e){}},3500);function gojoM(){
- // Conjunto Gojo construído nas mesmas medidas e pivôs do rig padrão do Apex Fire.
- // Assim, tronco, mangas, calças, mãos e botas acompanham os mesmos movimentos.
+ // Gojo usa a mesma construção em blocos dos cinco Top Criminal (IDs 3 a 7).
+ // Mantém as quatro raízes de animação do rig: aL, aR, lL e lR.
  const g=new T.Group(),U=g.userData;
- const C={
-  skin:0xe8b89d,skinHi:0xf2c9b0,
-  jacket:0x11141c,jacket2:0x1b202b,jacket3:0x262d3a,
-  black:0x070910,sole:0x04060a,
-  white:0xf4f6ff,hair:0xf7f8ff,hairShade:0xcbd3e5,
-  metal:0x9ca8bd,blue:0x667cff
- };
- const M={};for(const k in C)M[k]=new T.MeshLambertMaterial({color:C[k]});
- const mesh=(par,geo,mat,x=0,y=0,z=0)=>{const m=new T.Mesh(geo,mat);m.position.set(x,y,z);m.castShadow=true;m.receiveShadow=true;par.add(m);return m};
- const boxFit=(par,w,h,d,k,x,y,z)=>mesh(par,new T.BoxGeometry(w,h,d),M[k],x,y,z);
- const ballFit=(par,r,k,x,y,z,sx=1,sy=1,sz=1)=>{const m=mesh(par,new T.SphereGeometry(r,20,14),M[k],x,y,z);m.scale.set(sx,sy,sz);return m};
- const cylFit=(par,rt,rb,h,k,x,y,z,seg=20)=>mesh(par,new T.CylinderGeometry(rt,rb,h,seg),M[k],x,y,z);
- const capFit=(par,r,len,k,x,y,z)=>mesh(par,rCap(r,len),M[k],x,y,z);
-
- // Tronco idêntico em tamanho ao torso-base do personagem (rTor x 1.733 x 1 x 0.867).
- const torso=mesh(g,rTor(),M.jacket,0,1.15,0);torso.scale.set(1.733,1,.867);U.tr=torso;
- // Quadril e cintura sobrepostos ao torso e ao início das pernas, sem deixar frestas.
- const hip=ballFit(g,1,'jacket2',0,.84,0,.27,.10,.15);U.hp=hip;
- boxFit(g,.55,.065,.305,'black',0,.855,0);
- boxFit(g,.13,.115,.035,'metal',0,.855,.165);
- boxFit(g,.055,.072,.018,'jacket3',0,.855,.188);
- // Gola alta e acabamento frontal ficam dentro do contorno do peito.
- boxFit(g,.31,.145,.275,'jacket3',0,1.475,.006);
- boxFit(g,.20,.075,.285,'black',0,1.535,.012);
- boxFit(g,.115,.46,.018,'jacket2',-.145,1.185,.137);
- boxFit(g,.115,.46,.018,'jacket2',.145,1.185,.137);
- boxFit(g,.024,.49,.015,'metal',0,1.165,.151);
- boxFit(g,.012,.47,.012,'black',.035,1.165,.163);
- for(let i=0;i<5;i++)ballFit(g,.009,'metal',.055,1.37-i*.092,.17,.9,.9,.7);
- boxFit(g,.035,.20,.014,'jacket3',-.235,1.17,.133);
- boxFit(g,.035,.20,.014,'jacket3',.235,1.17,.133);
-
- // Pescoço e cabeça usam o mesmo centro e diâmetro do personagem-base.
- cylFit(g,.075,.085,.14,'skin',0,1.54,0);
- const head=ballFit(g,.18,'skin',0,1.68,0,.95,1,1.02);U.hd=head;
- ballFit(g,.035,'skinHi',-.165,1.68,0,1,.9,.8);
- ballFit(g,.035,'skinHi',.165,1.68,0,1,.9,.8);
- ballFit(g,.026,'skin',0,1.665,.178,1,.8,.55);
- boxFit(g,.07,.012,.014,'skinHi',0,1.655,.175);
- boxFit(g,.065,.012,.012,'skin',0,1.615,.177);
- // Venda encaixada na frente e nas laterais da cabeça, sem ultrapassar o rosto.
- boxFit(g,.315,.076,.032,'black',0,1.735,.157);
- boxFit(g,.045,.065,.15,'black',-.151,1.735,.075);
- boxFit(g,.045,.065,.15,'black',.151,1.735,.075);
- boxFit(g,.29,.010,.012,'jacket3',0,1.776,.174);
- boxFit(g,.055,.008,.010,'blue',-.09,1.735,.176);
- boxFit(g,.055,.008,.010,'blue',.09,1.735,.176);
-
- // Cabelo branco: touca encaixada no topo da cabeça e mechas com sobreposição curta.
- ballFit(g,.174,'hair',0,1.855,-.012,1.02,.68,.96);
- ballFit(g,.158,'hairShade',0,1.842,-.018,1.04,.40,.92);
+ const SKIN=0xe0b090,SKIN2=0xf0c2a4;
+ const COAT=0x11141b,COAT2=0x1b202b,COAT3=0x2a3140,COAT4=0x080a10;
+ const PANTS=0x11131a,PANTS2=0x202632,WHITE=0xf4f6ff,WHITE2=0xcbd3e1;
+ const BLUE=0x627cff,GRAY=0x7b8495,SOLE=0x050609;
+ // Igual ao crimM: tronco retangular e pivôs idênticos de ombro e quadril.
+ const torso=box(.5,.7,.26,COAT,0,1.15,0);g.add(torso);U.tr=torso;
+ const lm=(x,y,w,h,col)=>{const q=new T.Group();q.position.set(x,y,0);q.add(box(w,h,w,col,0,-h/2,0));g.add(q);return q};
+ U.aL=lm(-.34,1.46,.16,.65,COAT);
+ U.aR=lm(.34,1.46,.16,.65,COAT);
+ U.lL=lm(-.13,.8,.2,.8,PANTS);
+ U.lR=lm(.13,.8,.2,.8,PANTS);
+ // Cabeça quadrada, no mesmo tamanho e centro usados pelos Top Criminal.
+ const neck=box(.12,.14,.12,SKIN,0,1.55,0);g.add(neck);
+ const head=box(.3,.3,.3,SKIN,0,1.68,0);g.add(head);U.hd=head;
+ // Gola alta e uniforme preto: painéis ficam sobre o tronco, não flutuam fora dele.
+ g.add(box(.36,.13,.29,COAT3,0,1.48,0));
+ g.add(box(.28,.075,.30,COAT4,0,1.52,.008));
+ g.add(box(.43,.48,.025,COAT2,0,1.18,.137));
+ g.add(box(.035,.48,.018,COAT4,0,1.18,.155));
+ g.add(box(.018,.43,.012,GRAY,.035,1.18,.168));
+ for(let i=0;i<5;i++)g.add(box(.025,.018,.012,GRAY,.055,1.37-i*.085,.168));
+ // Lapelas quadradas e detalhes do peito, na face dianteira do uniforme.
+ g.add(box(.13,.28,.025,COAT3,-.16,1.32,.151));
+ g.add(box(.13,.28,.025,COAT3,.16,1.32,.151));
+ g.add(box(.055,.16,.02,BLUE,-.205,1.12,.153));
+ g.add(box(.055,.16,.02,BLUE,.205,1.12,.153));
+ g.add(box(.54,.07,.28,COAT4,0,.86,0));
+ g.add(box(.10,.06,.025,GRAY,0,.86,.15));
+ g.add(box(.045,.045,.02,BLUE,0,.86,.17));
+ // Venda preta encaixada no rosto e pequenas faixas laterais.
+ g.add(box(.325,.075,.035,COAT4,0,1.735,.153));
+ g.add(box(.045,.07,.13,COAT4,-.151,1.735,.055));
+ g.add(box(.045,.07,.13,COAT4,.151,1.735,.055));
+ g.add(box(.30,.012,.012,COAT3,0,1.778,.174));
+ g.add(box(.07,.009,.012,BLUE,-.095,1.735,.176));
+ g.add(box(.07,.009,.012,BLUE,.095,1.735,.176));
+ // Cabelo branco em blocos retangulares com pontas inclinadas, no padrão Top Criminal.
+ g.add(box(.34,.105,.34,WHITE,0,1.885,-.012));
+ g.add(box(.36,.055,.31,WHITE2,0,1.84,-.018));
+ // Laterais e nuca do cabelo: todas as peças ficam presas ao mesmo grupo do personagem.
+ g.add(box(.07,.19,.12,WHITE,-.155,1.82,-.025));
+ g.add(box(.07,.19,.12,WHITE,.155,1.82,-.025));
+ g.add(box(.29,.06,.12,WHITE2,0,1.80,-.12));
  const spikes=[
-  [-.145,1.965,-.015,.15,-.16,-.28],[-.105,1.99,-.025,.17,-.06,-.17],[-.055,2.005,-.02,.18,.02,-.06],[.005,2.015,-.02,.19,0,.02],[.065,2.00,-.02,.18,.02,.12],[.12,1.98,-.02,.16,.12,.22],[.16,1.94,-.015,.145,.18,.30],
-  [-.12,1.91,.07,.13,-.42,-.20],[-.055,1.93,.09,.145,-.35,-.08],[.02,1.935,.09,.15,-.34,.06],[.095,1.91,.07,.135,-.39,.20],
-  [-.16,1.86,-.045,.12,.15,-.48],[.15,1.86,-.045,.12,.15,.48]
+  [-.145,1.995,-.015,.075,.19,.075,-.34],[-.095,2.015,-.02,.075,.21,.075,-.20],
+  [-.045,2.025,-.02,.075,.22,.075,-.08],[.015,2.03,-.02,.075,.22,.075,.04],
+  [.075,2.015,-.02,.075,.20,.075,.18],[.13,1.99,-.02,.075,.18,.075,.32],
+  [-.12,1.94,.075,.07,.15,.07,-.45],[-.055,1.955,.09,.07,.16,.07,-.25],
+  [.025,1.96,.09,.07,.16,.07,.20],[.10,1.94,.075,.07,.15,.07,.42],
+  [-.16,1.88,-.04,.06,.13,.07,-.45],[.16,1.88,-.04,.06,.13,.07,.45]
  ];
- for(const [x,y,z,h,rx,rz] of spikes){const q=mesh(g,new T.ConeGeometry(.058,h,7),M.hair,x,y,z);q.rotation.set(rx,0,rz)}
- for(const [x,z,rz] of [[-.09,.13,-.2],[-.025,.15,-.08],[.055,.14,.12]]){const q=mesh(g,new T.ConeGeometry(.038,.105,7),M.hair,x,1.885,z);q.rotation.set(-.55,0,rz)}
-
- // Mangas: pivôs idênticos a U.aL/U.aR do rig original, com cápsulas e cotovelos encaixados.
- function fittedArm(x){
-  const p=new T.Group();p.position.set(x,1.46,0);
-  capFit(p,.08,.355,'jacket',0,-.1625,0);
-  ballFit(p,.081,'jacket2',0,-.325,0,1,1,.96);
-  const low=new T.Group();low.position.y=-.325;p.add(low);
-  capFit(low,.0736,.385,'jacket',0,-.1425,0);
-  cylFit(low,.076,.076,.046,'jacket3',0,-.292,0);
-  // Mão emerge do punho, na mesma altura do rig-base.
-  ballFit(low,.052,'skin',0,-.345,.006,.88,1.08,.82);
-  boxFit(low,.030,.068,.035,'skin',-.023,-.365,.035);
-  boxFit(low,.030,.068,.035,'skin',.023,-.365,.035);
-  boxFit(low,.022,.055,.030,'skin',0,-.39,.032);
-  return p;
+ for(const [x,y,z,w,h,d,rz] of spikes){const q=box(w,h,d,WHITE,x,y,z);q.rotation.z=rz;g.add(q)}
+ // Mangas e mãos: anexadas aos mesmos pivôs usados pelas animações de combate/movimento.
+ for(const a of[U.aL,U.aR]){
+  a.add(box(.19,.43,.19,COAT2,0,-.27,0));
+  a.add(box(.205,.065,.205,COAT3,0,-.46,0)); // cotovelo marcado
+  a.add(box(.19,.17,.19,COAT,0,-.57,0));
+  a.add(box(.195,.055,.195,COAT4,0,-.655,0)); // punho
+  a.add(box(.145,.14,.145,SKIN,0,-.735,.012));
+  a.add(box(.05,.065,.035,SKIN2,-.04,-.77,.075));
+  a.add(box(.05,.065,.035,SKIN2,.04,-.77,.075));
+  a.add(box(.045,.075,.035,SKIN,0,-.79,.075));
  }
- U.aL=fittedArm(-.34);U.aR=fittedArm(.34);g.add(U.aL,U.aR);
-
- // Calças: mesmas larguras, alturas e pivôs das pernas do modelo padrão.
- function fittedLeg(x){
-  const p=new T.Group();p.position.set(x,.8,0);
-  capFit(p,.10,.43,'jacket',0,-.20,0);
-  ballFit(p,.094,'jacket2',0,-.40,.004,1,1,.94);
-  const low=new T.Group();low.position.y=-.40;p.add(low);
-  capFit(low,.092,.46,'jacket',0,-.18,0);
-  // Costura externa discreta acompanha a forma da perna sem parecer peça flutuante.
-  boxFit(low,.012,.30,.012,'jacket3',x<0?-.071:.071,-.185,.083);
-  cylFit(low,.091,.089,.042,'jacket3',0,-.345,0);
-  // Botas integradas à extremidade inferior das calças.
-  boxFit(low,.205,.105,.265,'black',0,-.365,.043);
-  boxFit(low,.215,.026,.285,'sole',0,-.414,.055);
-  boxFit(low,.055,.018,.012,'metal',0,-.365,.181);
-  for(let j=0;j<2;j++)boxFit(low,.075,.012,.012,'jacket3',0,-.326-j*.035,.181);
-  return p;
+ // Calça reta em blocos e botas pretas, presas aos pivôs dos quadris.
+ for(const l of[U.lL,U.lR]){
+  l.add(box(.225,.43,.225,PANTS2,0,-.23,0));
+  l.add(box(.23,.075,.23,COAT3,0,-.445,0)); // joelho
+  l.add(box(.215,.27,.215,PANTS,0,-.615,0));
+  l.add(box(.225,.055,.225,COAT4,0,-.75,0));
+  l.add(box(.255,.10,.36,COAT4,0,-.755,.055));
+  l.add(box(.265,.035,.38,SOLE,0,-.815,.055));
+  l.add(box(.09,.014,.018,GRAY,0,-.75,.237));
+  for(let j=0;j<3;j++)l.add(box(.09,.012,.014,WHITE2,0,-.78+j*.025,.24));
  }
- U.lL=fittedLeg(-.13);U.lR=fittedLeg(.13);g.add(U.lL,U.lR);
+ // Costuras laterais retas nas pernas e pequenos detalhes azuis do uniforme.
+ U.lL.add(box(.016,.40,.012,COAT3,-.098,-.39,.116));
+ U.lR.add(box(.016,.40,.012,COAT3,.098,-.39,.116));
+ g.add(box(.025,.31,.018,BLUE,-.225,1.13,.151));
+ g.add(box(.025,.31,.018,BLUE,.225,1.13,.151));
  return g;
 }
 function setM(n){if(n==8)return gojoM();if(n>=3)return crimM(n);const sk=0xe0b090,g=new T.Group(),U=g.userData;const lm=(x,y,w,h,cl)=>{const p=new T.Group();p.position.set(x,y,0);p.add(box(w,h,w,cl,0,-h/2,0));g.add(p);return p};if(n==1){const V=0x2f3a4f,P=0x2b3447,K=0x14171e,S=0xcbd5e1,W=0xe5e7eb,H=0x262e40;g.add(box(.5,.7,.26,V,0,1.15,0));g.add(box(.3,.3,.3,sk,0,1.68,0));U.aL=lm(-.34,1.46,.16,.65,sk);U.aR=lm(.34,1.46,.16,.65,sk);U.lL=lm(-.13,.8,.2,.8,P);U.lR=lm(.13,.8,.2,.8,P);for(const a of[U.aL,U.aR]){a.add(box(.2,.13,.22,V,0,-.04,0));a.add(box(.07,.03,.03,S,0,.03,.08));a.add(box(.07,.03,.03,S,0,.03,-.08))}

@@ -5147,7 +5147,7 @@ function openS(){
  document.body.appendChild(root);window.settingsCatFF('partida');
 }
 window.closeSettingsFF=function(){const e=document.getElementById('settingsFF');if(e)e.remove()};
-window.dcAccountKind=()=>sv.dcUid?(sv.dcProvider==='google'?'Conta Google':'Conta por e-mail'):'Conta convidada';
+window.dcAccountKind=()=>window.dcGuestRecoveryOnly?'Convidada · recuperação local':sv.dcUid?(sv.dcProvider==='google'?'Conta Google':'Conta por e-mail'):'Conta convidada';
 window.dcNeedsBinding=()=>!sv.dcUid||!!localStorage.getItem('dc18.link');
 window.settingsCatFF=function(cat){
  const root=document.getElementById('settingsFF');if(!root)return;
@@ -5169,7 +5169,7 @@ window.settingsTabFF=function(cat,tab,btn){
  root.querySelectorAll('.sf-tabs button').forEach(b=>b.classList.toggle('active',b===btn));
  const c=root.querySelector('#sfContent');
  const row=(name,key,val,min=0,max=100)=>`<div class="sf-row"><label>${name}</label><span class="sf-val" id="sfv_${key}">${val}</span><input type="range" min="${min}" max="${max}" value="${val}" oninput="settingsRangeFF('${key}',this.value)"></div>`;
- if(tab==='geral')c.innerHTML=`<div class="sf-options"><div class="sf-section">PREFERÊNCIAS GERAIS</div><div class="sf-row"><label for="sfFullscreenToggle">Opção de tela cheia</label><input id="sfFullscreenToggle" class="sf-fullscreen-toggle" type="checkbox" ${window.getFullscreenOptionFF&&window.getFullscreenOptionFF()?'checked':''} onchange="setFullscreenOptionFF(this.checked)" aria-label="Ativar opção de tela cheia"></div><p style="color:#bbb;font-size:13px;line-height:1.5">Ative para encostar o menu lateral e a barra inferior nas bordas da tela. Desativada, os dois menus mantêm a mesma margem do perfil.</p><div class="sf-section">CONTA E PROGRESSO</div><div class="sf-row"><label><strong>${window.dcAccountKind()}</strong><br><small>UID ${Number(sv.uid)||'—'}</small></label><button class="sf-action primary" onclick="${window.dcNeedsBinding()?'dcLinkAccount()':'cloudOpen()'}">${window.dcNeedsBinding()?'Vincular conta':'Salvar progresso'}</button></div>${window.dcNeedsBinding()?'<p style="color:#ddd;font-size:13px;line-height:1.5">Vincule seu e-mail e crie uma senha para recuperar esta mesma conta em outros aparelhos, sem perder o progresso.</p>':'<p style="color:#bbb;font-size:13px">Conta vinculada. Seu progresso acompanha o login.</p>'}<small style="color:#999;font-size:11px">Versão 3.1.1</small></div>`;
+ if(tab==='geral')c.innerHTML=`<div class="sf-options"><div class="sf-section">PREFERÊNCIAS GERAIS</div><div class="sf-row"><label for="sfFullscreenToggle">Opção de tela cheia</label><input id="sfFullscreenToggle" class="sf-fullscreen-toggle" type="checkbox" ${window.getFullscreenOptionFF&&window.getFullscreenOptionFF()?'checked':''} onchange="setFullscreenOptionFF(this.checked)" aria-label="Ativar opção de tela cheia"></div><p style="color:#bbb;font-size:13px;line-height:1.5">Ative para encostar o menu lateral e a barra inferior nas bordas da tela. Desativada, os dois menus mantêm a mesma margem do perfil.</p><div class="sf-section">CONTA E PROGRESSO</div><div class="sf-row"><label><strong>${window.dcAccountKind()}</strong><br><small>UID ${Number(sv.uid)||'—'}</small></label><button class="sf-action primary" onclick="${window.dcNeedsBinding()?'dcLinkAccount()':'cloudOpen()'}">${window.dcNeedsBinding()?'Vincular conta':'Salvar progresso'}</button></div>${window.dcNeedsBinding()?'<p style="color:#ddd;font-size:13px;line-height:1.5">Vincule seu e-mail e crie uma senha para recuperar esta mesma conta em outros aparelhos, sem perder o progresso.</p>':'<p style="color:#bbb;font-size:13px">Conta vinculada. Seu progresso acompanha o login.</p>'}<small style="color:#999;font-size:11px">Versão 3.1.2</small></div>`;
  else if(tab==='hud')c.innerHTML=`<div class="sf-panel"><div class="sf-preview"><div class="sf-dummy">⌖</div><small>Personalize a posição dos controles da partida.</small></div><div class="sf-options"><div class="sf-section">EDITOR DE HUD</div><div class="sf-row"><label>Plataforma</label><div class="sf-choice"><button id="sfMobile" class="${sv.hudDevice==='pc'?'':'active'}" onclick="settingsDeviceFF('mobile')">MOBILE</button><button id="sfPc" class="${sv.hudDevice==='pc'?'active':''}" onclick="settingsDeviceFF('pc')">PC / MOBILADOR</button></div></div><div class="sf-row"><label>Layout de controles</label><span class="sf-val">1</span><div class="sf-choice"><button class="active">PADRÃO</button></div></div><p style="color:#bbb;font-size:13px">Arraste os controles ou configure as teclas no editor.</p><button class="sf-action primary" onclick="closeSettingsFF();editHud(1)">EDITAR HUD »</button><button class="sf-action" onclick="resetHud()">RESTAURAR PADRÃO</button></div></div>`;
  else if(tab==='sens')c.innerHTML=`<div class="sf-panel"><div class="sf-preview"><div class="sf-dummy">🎯</div><small>A sensibilidade da rotação de câmera</small></div><div class="sf-options"><div class="sf-section">SENSIBILIDADE</div><div class="sf-row"><label>Perfil</label><div class="sf-choice"><button class="active">PADRÃO</button></div></div>${row('Geral','geral',Math.round((sv.sens||1)*40),0,100)}${row('Ponto vermelho','red',50)}${row('Mira 2x','m2',50)}${row('Mira 4x','m4',50)}${row('Mira AWM','awm',50)}${row('Botão de câmera livre','free',50)}<button class="sf-action" onclick="sv.sens=1;save();settingsCatFF('partida')">↶ RESTAURAR</button></div></div>`;
  else if(tab==='grafico')c.innerHTML=`<div class="sf-options"><div class="sf-section">GRÁFICO</div><div class="sf-row"><label>Qualidade gráfica</label><div class="sf-choice">${[['suave','SUAVE'],['normal','PADRÃO'],['ultra','ULTRA']].map(([k,n])=>`<button class="${gfxMode===k?'active':''}" onclick="setGfx('${k}');settingsCatFF('grafico')">${n}</button>`).join('')}</div></div><div class="sf-row"><label>Alto FPS</label><div class="sf-choice"><button class="active">LIGADO</button><button>DESLIGADO</button></div></div><div class="sf-row"><label>Sombras</label><div class="sf-choice"><button class="active">LIGADO</button><button>DESLIGADO</button></div></div></div>`;
@@ -7783,7 +7783,7 @@ window.fmxAvatarUpload=input=>{const f=input.files&&input.files[0];if(!f)return;
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const api=(table,q='')=>PP_URL.replace('player_profil',table)+q;
 let fmxAccessToken='';
-let fmxSb=window.fmxSb=null,dcGuildPending=null,dcLegacyClient=null,dcRegistered='';
+let fmxSb=window.fmxSb=null,dcGuildPending=null,dcLegacyClient=null,dcRecoveryClient=null,dcRegistered='';
 const headers=()=>({...mlH,...(fmxAccessToken?{Authorization:'Bearer '+fmxAccessToken}:{}),Prefer:'return=representation'});
 const dcGuestKey='sb-'+new URL(X1_SERVER.url).hostname.split('.')[0]+'-auth-token';
 function dcGuildError(e){
@@ -7798,35 +7798,52 @@ function dcGuildError(e){
 }
 async function dcGuildAuth(){
  const main=clSb(), uid=window.dcSession, nick=slug(sv.nick||'');
+ const lost=()=>Object.assign(Error('Abra a sessão convidada original.'),{dc:'lost'});
+ const wrong=()=>Object.assign(Error('Sessão diferente da original.'),{dc:'wrong'});
+ if(window.dcGuestRecoveryOnly)throw lost();
  if(!main)throw Error('Conecte-se à internet para acessar as guildas.');
  if(!nick)throw Error('Defina seu apelido primeiro.');
- if(sv.dcUid&&sv.dcUid!==uid)throw Error('Entre novamente pela conta do jogo.');
- let client=main,session,previous=null;
+ if(sv.dcUid&&sv.dcUid!==uid)throw wrong();
+ let client=main,session=null;
+ const read=k=>{try{return JSON.parse(localStorage.getItem(k)||'null')}catch(_){return null}};
+ const q=await main.auth.getSession();if(q.error&&uid)throw q.error;session=q.data?.session;
  if(!uid){
-  try{previous=JSON.parse(localStorage.getItem(dcGuestKey))?.user}catch(_){}
-  const bound=localStorage.getItem('dc.guild.guest');
-  if(previous?.is_anonymous&&window.supabase?.createClient&&(!bound||bound===nick+'|'+previous.id)){
-   if(!dcLegacyClient)dcLegacyClient=window.supabase.createClient(X1_SERVER.url,X1_SERVER.key,{auth:{storageKey:dcGuestKey,persistSession:true,autoRefreshToken:true,detectSessionInUrl:false}});
-   client=dcLegacyClient
+  const bound=localStorage.getItem('dc.guild.guest'),boundId=bound?.startsWith(nick+'|')?bound.slice(nick.length+1):null,expected=sv.dcAccount||null;
+  const candidates=[];
+  const add=(c,x)=>{if(x?.access_token&&x.user?.id&&x.user.is_anonymous&&!candidates.some(a=>a.s.user.id===x.user.id))candidates.push({c,s:x})};
+  add(main,session);
+  const prior=read(dcGuestKey);
+  if(prior?.user?.is_anonymous&&window.supabase?.createClient){
+   try{if(!dcLegacyClient)dcLegacyClient=window.supabase.createClient(X1_SERVER.url,X1_SERVER.key,{auth:{storageKey:dcGuestKey,persistSession:true,autoRefreshToken:true,detectSessionInUrl:false}});const a=await dcLegacyClient.auth.getSession();add(dcLegacyClient,a.data?.session)}catch(_){}
+  }
+  const cacheKey='dc18.recovery-session',archived=read('dc18.guest-session'),saved=read(cacheKey);
+  // An archive is restored only for the ID already bound to this device's saved profile.
+  const archiveId=expected||boundId;
+  if(archiveId&&!candidates.some(a=>a.s.user.id===archiveId)&&(saved?.user?.id===archiveId||archived?.user?.id===archiveId)){
+   try{
+    if(!dcRecoveryClient)dcRecoveryClient=window.supabase.createClient(X1_SERVER.url,X1_SERVER.key,{auth:{storageKey:cacheKey,persistSession:true,autoRefreshToken:true,detectSessionInUrl:false}});
+    let a=await dcRecoveryClient.auth.getSession();
+    if(a.data?.session?.user?.id!==archiveId&&archived?.user?.id===archiveId&&archived.user.is_anonymous)a=await dcRecoveryClient.auth.setSession({access_token:archived.access_token,refresh_token:archived.refresh_token});
+    add(dcRecoveryClient,a.data?.session);
+   }catch(_){}
+  }
+  let chosen=expected?candidates.find(a=>a.s.user.id===expected):null;
+  // Older clients stored two distinct authentication sessions. Select the session whose server profile matches both the saved nickname and UID. Do not trust a newly created session or a public nickname lookup.
+  if(!expected&&Number(sv.uid)>0&&candidates.length>1){
+   for(const candidate of candidates){try{const r=await candidate.c.rpc('dc_account',{p_op:'load',p_data:{}}).abortSignal(AbortSignal.timeout(5000));if(!r.error&&r.data?.state==='ok'&&Number(r.data.gid)===Number(sv.uid)&&slug(r.data.data?.nick||'')===nick){chosen=candidate;break}}catch(_){}}
+  }
+  if(!chosen&&!expected){if(candidates.length>1&&!boundId&&Number(sv.uid)>0)throw lost();chosen=candidates.find(a=>a.s.user.id===boundId)||candidates.find(a=>a.c===dcLegacyClient)||candidates[0];}
+  if(chosen){client=chosen.c;session=chosen.s}
+  else{
+   if(expected||boundId||candidates.length)throw lost();
+   if(session?.user&&!session.user.is_anonymous)throw wrong();
+   const a=await main.auth.signInAnonymously();if(a.error)throw a.error;session=a.data?.session;client=main;
   }
  }
- const q=await client.auth.getSession();if(q.error)throw q.error;
- session=q.data?.session;
- if(!session&&!uid&&client===main){
-  if(sv.dcAccount||localStorage.getItem('dc.guild.guest')?.startsWith(nick+'|'))throw Object.assign(Error('Abra a sessão convidada original.'),{dc:'lost'});  const a=await client.auth.signInAnonymously();
-  if(a.error)throw a.error;session=a.data?.session
- }
- if(sv.dcAccount&&session?.user?.id!==sv.dcAccount)throw Object.assign(Error('Sessão diferente da original.'),{dc:'wrong'});
- if(!session?.access_token||!session?.user?.id||(uid?(session.user.id!==uid||session.user.is_anonymous):!session.user.is_anonymous)||window.dcSession!==uid||slug(sv.nick)!==nick)
-  throw Error('Entre novamente com a conta original para acessar a guilda.');
- if(!uid){
-  const key=nick+'|'+session.user.id;
-  const old=localStorage.getItem('dc.guild.guest');
-  if(old&&old!==key&&old.endsWith('|'+session.user.id))throw Error('Abra o perfil de convidado original para acessar a guilda.');
-  localStorage.setItem('dc.guild.guest',key)
- }
- fmxSb=window.fmxSb=client;
- fmxAccessToken=session.access_token;
+ if(sv.dcAccount&&session?.user?.id!==sv.dcAccount)throw wrong();
+ if(!session?.access_token||!session?.user?.id||(uid?(session.user.id!==uid||session.user.is_anonymous):!session.user.is_anonymous)||window.dcSession!==uid||slug(sv.nick)!==nick)throw lost();
+ if(!uid)localStorage.setItem('dc.guild.guest',nick+'|'+session.user.id);
+ fmxSb=window.fmxSb=client;fmxAccessToken=session.access_token;
  return {client,id:session.user.id,nick}
 }
 function fmxEnsureAuth(){
@@ -12175,9 +12192,9 @@ function replaceLocal(record){
 }
 function splash(){
  const online=!!sv.dcUid,gg=sv.dcProvider==='google';
- boot.innerHTML='<div class="dcStart"></div><div class="dcVersion">v3.1.1 &nbsp; / &nbsp; BR</div><div class="dcBrand">DELFOR <i>COP</i></div>'+
+ boot.innerHTML='<div class="dcStart"></div><div class="dcVersion">v3.1.2 &nbsp; / &nbsp; BR</div><div class="dcBrand">DELFOR <i>COP</i></div>'+
  btn('tap','','<span>Toque para entrar</span>','','Toque para entrar','dcTap')+
- '<div class="dcAccount">'+(online?btn('login',gg?'':'mail',(gg?google:'')+safe(sv.nick||'Conta'),'idBtn'):sv.nick?btn('guest','person','Convidada','idBtn'):btn('google','',google+'Google','idBtn')+btn('create','mail','E-mail','idBtn')+btn('guest','person','Convidada','idBtn'))+'</div><div id="dcError" role="status" class="dcNotice"></div>';
+ '<div class="dcAccount">'+(online?btn('login',gg?'':'mail',(gg?google:'')+safe(sv.nick||'Conta'),'idBtn'):sv.nick?btn('guest','person','Convidada','idBtn')+btn('google','',google+'Google','idBtn')+btn('login','mail','Entrar por e-mail','idBtn'):btn('google','',google+'Google','idBtn')+btn('create','mail','E-mail','idBtn')+btn('guest','person','Convidada','idBtn'))+'</div><div id="dcError" role="status" class="dcNotice"></div>';
  tell(sessionStorage.getItem('dc18.after')||'');sessionStorage.removeItem('dc18.after')
 }
 function tell(msg){const el=by('dcError');if(!el)return toast(msg);el.textContent=msg;if(el.closest('form')&&msg)el.scrollIntoView({block:'nearest'})}
@@ -12271,12 +12288,13 @@ async function remote(u,n='',reason=''){
   }
  }
  if(!x?.data?.nick||x.data.dcAccount&&x.data.dcAccount!==u.id)throw problem('wrong');
+ if(guestAccount&&sv.nick&&!sv.dcUid&&(slug(x.data.nick)!==slug(sv.nick)||Number(sv.uid)>0&&Number(x.gid)!==Number(sv.uid)))throw problem('wrong');
  const same=old&&old.dcRev===x.rev&&slug(old.nick)===slug(x.data.nick);
  const migrate=old&&!old.dcRev&&!x.data.dcRev&&old.dcUid===u.id&&slug(old.nick)===slug(x.data.nick)&&Number(old.dcChanged||0)>Number(x.data.dcChanged||0);
  const profile=same||migrate?old:x.data;
  mark(profile,z,x);
  if(profile!==sv){
-  if(sv.nick&&sv.dcAccount===u.id&&sv.dcRev!==profile.dcRev)localStorage.setItem('dc18.previous.'+u.id,JSON.stringify(sv));
+  if(sv.nick&&sv.dcRev!==profile.dcRev&&(sv.dcAccount===u.id||guestAccount&&!sv.dcAccount&&Number(sv.uid)===Number(profile.uid)&&slug(sv.nick)===slug(profile.nick)))localStorage.setItem('dc18.previous.'+u.id,JSON.stringify(sv));
   if(reason)sessionStorage.setItem('dc18.hello',reason);
   return replaceLocal(profile)
  }
@@ -12348,6 +12366,18 @@ async function refresh18(){
 }
 setInterval(refresh18,20000);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)refresh18();else if(window.dcSyncReady())cloudPush(0,1)});
+const originalGuestAtBoot=!!sv.nick&&!sv.dcUid;
+let guestRecoveryAvailable=false;
+function offerGuestRecovery(e){
+ if(!originalGuestAtBoot||!sv.nick||sv.dcUid||!DCGuard.check()||!['nick_taken','uid_taken','wrong','lost','conflict'].includes(e?.dc))return false;
+ try{const key='dc20.localRecovery.'+slug(sv.nick)+'-'+(sv.uid||'local');if(!localStorage.getItem(key))localStorage.setItem(key,JSON.stringify(sv))}catch(_){}
+ guestRecoveryAvailable=true;lock(false);tell('Seu perfil antigo está salvo neste aparelho. Não crie outra conta. Tente entrar novamente ou jogue localmente enquanto o suporte confirma sua conta.');
+ const bar=boot.querySelector('.dcAccount');if(bar&&!bar.querySelector('[data-do=guestRecovery]'))bar.insertAdjacentHTML('beforeend',btn('guestRecovery','','JOGAR LOCALMENTE','idBtn'));return true
+}
+function guestRecovery(){
+ if(!guestRecoveryAvailable||!originalGuestAtBoot||sv.dcUid||!DCGuard.check())return;
+ window.dcGuestRecoveryOnly=true;identity=null;window.dcSession=null;homeNow();toast('Modo de recuperação local. Funções online pausadas até confirmar sua conta.');
+}
 async function loadGuest(reason){
  if(!sv.nick||sv.dcUid)throw problem('wrong');
  const z=await authorizeGuest();
@@ -12377,10 +12407,12 @@ async function enter(){
   }
   if(pending&&back&&(!u||pending.id!==u.id))throw problem('wrong');
   if(back&&!authenticated(u)&&!sv.nick)throw problem('interrupted');
-  if(authenticated(u))return await remote(u,'',back?'Conta conectada.':'');
+  if(authenticated(u)&&(!sv.nick||sv.dcUid||sv.dcAccount===u.id||back))return await remote(u,'',back?'Conta conectada.':'');
+  if(authenticated(u)&&sv.nick&&!sv.dcUid&&Number(sv.uid)>0){const check=await sb.rpc('dc_account',{p_op:'load',p_data:{}}).abortSignal(AbortSignal.timeout(7000));if(!check.error&&check.data?.state==='ok'&&Number(check.data.gid)===Number(sv.uid)&&slug(check.data.data?.nick||'')===slug(sv.nick))return await remote(u,'','Conta vinculada recuperada.');}
   if(sv.nick&&!sv.dcUid)return await loadGuest().catch(offlineGuest);
+  if(authenticated(u))return await remote(u,'',back?'Conta conectada.':'');
   lock(false);form(sv.dcUid?'login':'create',sv.dcUid?'Entre novamente para recuperar seu progresso.':'')
- }catch(e){lock(false);if(sv.nick&&!sv.dcUid){if(e.dc==='interrupted')tell(failure(e));else try{offlineGuest(e)}catch{tell(failure(e))}}else form('login',failure(e))}
+ }catch(e){lock(false);if(sv.nick&&!sv.dcUid){if(e.dc==='interrupted')tell(failure(e));else try{offlineGuest(e)}catch{if(!offerGuestRecovery(e))tell(failure(e))}}else form('login',failure(e))}
  finally{lock(false)}
 }
 async function guest(){
@@ -12405,6 +12437,7 @@ async function googleLogin(link=false){
  try{
   const z=link?await prepareLink():null;
   const sb=clSb();if(!sb)throw problem('offline');
+  if(!link&&sv.nick&&!sv.dcUid){backup();const now=(await sb.auth.getSession()).data?.session;if(now?.user?.is_anonymous&&now.user.id===sv.dcAccount)localStorage.setItem('dc18.guest-session',JSON.stringify(now));}
   const check=await fetch(ML_URL.split('/rest/')[0]+'/auth/v1/settings',{headers:{apikey:ML_KEY},cache:'no-store',signal:AbortSignal.timeout(11000)});
   if(!check.ok||!(await check.json()).external?.google)throw problem('oauth');
   if(z)localStorage.setItem(loginLink,JSON.stringify({id:z.id,method:'google'}));
@@ -12425,7 +12458,7 @@ async function prepareLink(){
  const sess=data.session;if(!sess||z.id!==sess.user.id||z.id!==sv.dcAccount)throw problem('wrong');
  if(z.client!==main){
   const current=(await main.auth.getSession()).data.session;
-  if(current&&current.user.id!==z.id)throw problem('wrong');
+  if(current&&current.user.id!==z.id){if(!current.user.is_anonymous||z.id!==sv.dcAccount)throw problem('wrong');localStorage.setItem('dc20.alternate.'+current.user.id,JSON.stringify(current));}
   const switched=await main.auth.setSession({access_token:sess.access_token,refresh_token:sess.refresh_token});
   if(switched.error||switched.data.user?.id!==z.id)throw problem('wrong');
   z.client.auth.stopAutoRefresh();z.client=main;
@@ -12471,7 +12504,7 @@ window.dcLinkAccount=()=>{
  if(busy||retiring)return;
  const p=localRead(loginLink),finish=p?.method==='email'&&p.id===identity?.id&&!!sv.dcUid;
  if(sv.dcUid&&!finish)return cloudPush(1);
- if(!identity)return toast('Conecte-se e reabra o jogo para vincular a conta.');
+ if(!identity)return toast(window.dcGuestRecoveryOnly?'Perfil local preservado. Peça ao suporte a recuperação da sessão original antes de vincular.':'Conecte-se e reabra o jogo para vincular a conta.');
  if(by('modal')?.style.display==='flex')closeM();
  form(finish?'finish':'link',p?.method==='email'&&!finish?err18.pending:'');
  if(!finish&&p?.email&&p.id===identity.id)by('dcEmail').value=p.email
@@ -12513,6 +12546,7 @@ async function submitAuth(f){
  }finally{lock(false)}
 }
 async function logout(removeLocal=false){
+ if(window.dcGuestRecoveryOnly)return toast('Os dados locais precisam ser preservados. Reabra o jogo para tentar recuperar a conta.');
  if(busy||retiring)return;
  if(mode!=='lobby')return toast('Volte ao lobby para sair.');
  lock(true);
@@ -14568,6 +14602,7 @@ const click=e=>{
  if(cmd==='tap')return enter();
  if(cmd==='google')return googleLogin();
  if(cmd==='guest')return guest();
+ if(cmd==='guestRecovery')return guestRecovery();
  if(cmd==='create'||cmd==='login')return form(cmd);
  if(cmd==='store'&&target.matches('.dpCash.dpPing')){open('mail',2);return}
  if(target.closest('.dpHeader')&&cmd==='friends'&&mlBox.length){open('friends',2);return}
@@ -15621,7 +15656,7 @@ window.dcModes15=()=>{
 </style><script id="dc14-guard">
 (()=>{
 'use strict';
-const build='DC14.1', localCode='d7d9ef25330c181b7f2b62e32fe9d41fa9d5c5217f253e59c85f3e9c2ec1267c', peers=new WeakMap(),rooms=new Set();
+const build='DC14.1', localCode='de0362d5c166bc7193ffd559a2eca224ede5076f96f8b405feafd934ff21f50e', peers=new WeakMap(),rooms=new Set();
 let ready=false, halt='',sessionClient=null,lastStatus=0;
 const tNow=performance.now.bind(performance),enc=new TextEncoder();
 const knownAim=()=>[aaCalc,aaList,aimAssist,shotAssist,ray,tgt,punch,shoot,rc.intersectObjects,rc.set,cam.getWorldDirection,T.Mesh.prototype.raycast];

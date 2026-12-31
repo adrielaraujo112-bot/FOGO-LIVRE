@@ -5126,6 +5126,10 @@ function openS(){
   #settingsFF .sf-foot{height:54px;min-height:48px;background:#100e12;border-top:1px solid #302a32;display:flex;align-items:center;justify-content:space-between;padding:0 4%;font-size:14px}
   #settingsFF .sf-account{display:flex;align-items:center;gap:14px;color:#ddd}
   #settingsFF .sf-account button{border:0;background:transparent;color:#ddd;font-size:22px;cursor:pointer}
+  #settingsFF .sf-account{min-width:0;gap:9px;flex-wrap:wrap}
+  #settingsFF .sf-login-kind{font-size:12px;color:#ffdb70;white-space:nowrap;border:1px solid #ecd37355;background:#352909;padding:5px 8px;border-radius:5px}
+  #settingsFF .sf-account .sf-bind-account{background:#ffcf54!important;color:#1c1307!important;font-size:12px!important;font-weight:900;padding:7px 10px;border-radius:5px;white-space:nowrap}
+  @media(max-width:650px){#settingsFF .sf-account{gap:5px;font-size:10px}#settingsFF .sf-login-kind{font-size:10px;padding:4px}#settingsFF .sf-account .sf-bind-account{font-size:10px!important;padding:5px 7px}#settingsFF .sf-foot{height:auto;min-height:54px;padding:5px 10px}.sf-help{font-size:10px;white-space:nowrap}}
   #settingsFF .sf-help{color:#ffbd12;text-decoration:underline;cursor:pointer;font-weight:700}
   @media(max-width:650px){#settingsFF .sf-side{width:118px;min-width:118px}#settingsFF .sf-side button{padding:0 9px;font-size:11px;height:52px}#settingsFF .sf-main{padding:9px 8px}#settingsFF .sf-panel{grid-template-columns:1fr}#settingsFF .sf-preview{display:none}#settingsFF .sf-row{gap:6px;padding:8px}#settingsFF .sf-tabs button{font-size:9px}#settingsFF .sf-head{min-height:42px}#settingsFF .sf-foot{padding:0 10px}}
   `;
@@ -5139,19 +5143,24 @@ function openS(){
  <button data-cat="grafico" onclick="settingsCatFF('grafico')">GRÁFICO</button>
  <button data-cat="som" onclick="settingsCatFF('som')">SOM</button>
  </nav><main class="sf-main"><div class="sf-tabs" id="sfTabs"></div><div id="sfContent"></div></main></div>
- <div class="sf-foot"><div class="sf-account"><span>🌐 BRASIL</span><b id="sfNick"></b><button title="Conta" onclick="settingsAccountFF()">⇥</button></div><span class="sf-help" onclick="settingsTrainingFF()">TREINAMENTO »</span></div>`;
+ <div class="sf-foot"><div class="sf-account"><span>🌐 BRASIL</span><b id="sfNick"></b><span id="sfLoginStatus" class="sf-login-kind" role="status"></span><button title="Conta" onclick="settingsAccountFF()">⇥</button></div><span class="sf-help" onclick="settingsTrainingFF()">TREINAMENTO »</span></div>`;
  document.body.appendChild(root);window.settingsCatFF('partida');
 }
 window.closeSettingsFF=function(){const e=document.getElementById('settingsFF');if(e)e.remove()};
+window.dcAccountKind=()=>sv.dcUid?(sv.dcProvider==='google'?'Conta Google':'Conta por e-mail'):'Conta convidada';
+window.dcNeedsBinding=()=>!sv.dcUid||!!localStorage.getItem('dc18.link');
 window.settingsCatFF=function(cat){
  const root=document.getElementById('settingsFF');if(!root)return;
  root.querySelectorAll('.sf-side button').forEach(b=>b.classList.toggle('active',b.dataset.cat===cat));
  const tabs=cat==='geral'?[['geral','GERAL']]:cat==='partida'?[['hud','HUD'],['sens','SENSIBILIDADE']]:cat==='grafico'?[['grafico','GRÁFICO']]:[['som','SOM']];
  const bar=root.querySelector('#sfTabs');bar.innerHTML=tabs.map((t,i)=>`<button class="${i===0?'active':''}" onclick="settingsTabFF('${cat}','${t[0]}',this)">${t[1]}</button>`).join('');
  root.querySelector('#sfNick').textContent=(sv.nick||'Jogador').toUpperCase();
- if((!window.dcSession||localStorage.getItem('dc18.link'))&&mode==='lobby'){
- const bind=document.createElement('button');bind.type='button';bind.id='sfBind';bind.textContent='Vincular conta';
- bind.onclick=window.dcLinkAccount;root.querySelector('#sfNick').after(bind)
+ const linkedKind=window.dcAccountKind();
+ root.querySelector('#sfLoginStatus').textContent=linkedKind;
+ root.querySelector('#sfBind')?.remove();
+ if(window.dcNeedsBinding()&&mode==='lobby'){
+ const bind=document.createElement('button');bind.type='button';bind.id='sfBind';bind.className='sf-bind-account';bind.textContent='VINCULAR CONTA';
+ bind.onclick=()=>window.dcLinkAccount();root.querySelector('#sfLoginStatus').after(bind)
  }
  window.settingsTabFF(cat,tabs[0][0],bar.firstElementChild);
 };
@@ -5160,7 +5169,7 @@ window.settingsTabFF=function(cat,tab,btn){
  root.querySelectorAll('.sf-tabs button').forEach(b=>b.classList.toggle('active',b===btn));
  const c=root.querySelector('#sfContent');
  const row=(name,key,val,min=0,max=100)=>`<div class="sf-row"><label>${name}</label><span class="sf-val" id="sfv_${key}">${val}</span><input type="range" min="${min}" max="${max}" value="${val}" oninput="settingsRangeFF('${key}',this.value)"></div>`;
- if(tab==='geral')c.innerHTML=`<div class="sf-options"><div class="sf-section">PREFERÊNCIAS GERAIS</div><div class="sf-row"><label for="sfFullscreenToggle">Opção de tela cheia</label><input id="sfFullscreenToggle" class="sf-fullscreen-toggle" type="checkbox" ${window.getFullscreenOptionFF&&window.getFullscreenOptionFF()?'checked':''} onchange="setFullscreenOptionFF(this.checked)" aria-label="Ativar opção de tela cheia"></div><p style="color:#bbb;font-size:13px;line-height:1.5">Ative para encostar o menu lateral e a barra inferior nas bordas da tela. Desativada, os dois menus mantêm a mesma margem do perfil.</p><div class="sf-row"><label>${window.dcSession?'Progresso na nuvem':'Conta convidada'}</label><button class="sf-action primary" onclick="cloudOpen()">${window.dcSession?'SALVAR':'Vincular conta'}</button></div></div>`;
+ if(tab==='geral')c.innerHTML=`<div class="sf-options"><div class="sf-section">PREFERÊNCIAS GERAIS</div><div class="sf-row"><label for="sfFullscreenToggle">Opção de tela cheia</label><input id="sfFullscreenToggle" class="sf-fullscreen-toggle" type="checkbox" ${window.getFullscreenOptionFF&&window.getFullscreenOptionFF()?'checked':''} onchange="setFullscreenOptionFF(this.checked)" aria-label="Ativar opção de tela cheia"></div><p style="color:#bbb;font-size:13px;line-height:1.5">Ative para encostar o menu lateral e a barra inferior nas bordas da tela. Desativada, os dois menus mantêm a mesma margem do perfil.</p><div class="sf-section">CONTA E PROGRESSO</div><div class="sf-row"><label><strong>${window.dcAccountKind()}</strong><br><small>UID ${Number(sv.uid)||'—'}</small></label><button class="sf-action primary" onclick="${window.dcNeedsBinding()?'dcLinkAccount()':'cloudOpen()'}">${window.dcNeedsBinding()?'Vincular conta':'Salvar progresso'}</button></div>${window.dcNeedsBinding()?'<p style="color:#ddd;font-size:13px;line-height:1.5">Vincule seu e-mail e crie uma senha para recuperar esta mesma conta em outros aparelhos, sem perder o progresso.</p>':'<p style="color:#bbb;font-size:13px">Conta vinculada. Seu progresso acompanha o login.</p>'}<small style="color:#999;font-size:11px">Versão 3.1.1</small></div>`;
  else if(tab==='hud')c.innerHTML=`<div class="sf-panel"><div class="sf-preview"><div class="sf-dummy">⌖</div><small>Personalize a posição dos controles da partida.</small></div><div class="sf-options"><div class="sf-section">EDITOR DE HUD</div><div class="sf-row"><label>Plataforma</label><div class="sf-choice"><button id="sfMobile" class="${sv.hudDevice==='pc'?'':'active'}" onclick="settingsDeviceFF('mobile')">MOBILE</button><button id="sfPc" class="${sv.hudDevice==='pc'?'active':''}" onclick="settingsDeviceFF('pc')">PC / MOBILADOR</button></div></div><div class="sf-row"><label>Layout de controles</label><span class="sf-val">1</span><div class="sf-choice"><button class="active">PADRÃO</button></div></div><p style="color:#bbb;font-size:13px">Arraste os controles ou configure as teclas no editor.</p><button class="sf-action primary" onclick="closeSettingsFF();editHud(1)">EDITAR HUD »</button><button class="sf-action" onclick="resetHud()">RESTAURAR PADRÃO</button></div></div>`;
  else if(tab==='sens')c.innerHTML=`<div class="sf-panel"><div class="sf-preview"><div class="sf-dummy">🎯</div><small>A sensibilidade da rotação de câmera</small></div><div class="sf-options"><div class="sf-section">SENSIBILIDADE</div><div class="sf-row"><label>Perfil</label><div class="sf-choice"><button class="active">PADRÃO</button></div></div>${row('Geral','geral',Math.round((sv.sens||1)*40),0,100)}${row('Ponto vermelho','red',50)}${row('Mira 2x','m2',50)}${row('Mira 4x','m4',50)}${row('Mira AWM','awm',50)}${row('Botão de câmera livre','free',50)}<button class="sf-action" onclick="sv.sens=1;save();settingsCatFF('partida')">↶ RESTAURAR</button></div></div>`;
  else if(tab==='grafico')c.innerHTML=`<div class="sf-options"><div class="sf-section">GRÁFICO</div><div class="sf-row"><label>Qualidade gráfica</label><div class="sf-choice">${[['suave','SUAVE'],['normal','PADRÃO'],['ultra','ULTRA']].map(([k,n])=>`<button class="${gfxMode===k?'active':''}" onclick="setGfx('${k}');settingsCatFF('grafico')">${n}</button>`).join('')}</div></div><div class="sf-row"><label>Alto FPS</label><div class="sf-choice"><button class="active">LIGADO</button><button>DESLIGADO</button></div></div><div class="sf-row"><label>Sombras</label><div class="sf-choice"><button class="active">LIGADO</button><button>DESLIGADO</button></div></div></div>`;
@@ -5168,7 +5177,7 @@ window.settingsTabFF=function(cat,tab,btn){
 };
 window.settingsRangeFF=function(key,value){const n=Number(value),v=document.getElementById('sfv_'+key);if(v)v.textContent=n;if(key==='geral'){sv.sens=n/40||.1;save()}else{sv.settings=sv.settings||{};sv.settings[key]=n;if(["effect","music","notify"].includes(key)){sv[key]=n;window.dcGold?.levels()}if(key==="effect"&&GA)GA.m.gain.value=.85*n/100;save()}};
 window.settingsDeviceFF=function(type){const m=document.getElementById('sfMobile'),p=document.getElementById('sfPc');if(m)m.classList.toggle('active',type==='mobile');if(p)p.classList.toggle('active',type==='pc');sv.hudDevice=type;save()};
-window.settingsAccountFF=function(){const nick=sv.nick||'Jogador';const modal=document.getElementById('modal');if(modal){modal.style.zIndex='100005';modal.style.position='fixed';modal.style.inset='0'}mod(`<div style="display:flex;align-items:center;gap:12px;margin-bottom:14px;padding-bottom:12px;border-bottom:1px solid #fbbf2444"><div style="width:42px;height:42px;display:grid;place-items:center;border-radius:10px;background:linear-gradient(145deg,#ffd45a,#bd7600);color:#17120a;font-size:22px">♙</div><div><h3 style="margin:0 0 4px;color:#ffcf54">CONTA</h3><small style="color:#aaa">GERENCIAMENTO DA CONTA</small></div></div><p>Conta atual: <b style="color:#ffd45a">${mlEsc(nick)}</b></p><p>UID ${Number(sv.uid)||'—'}</p>${!window.dcSession?'<button style="width:100%;padding:11px;background:#ffcf54;color:#131a29" onclick="dcLinkAccount()">Vincular conta</button>':''}<button style="width:100%;margin:5px 0;padding:12px;border:1px solid #ffffff25;border-radius:5px;background:linear-gradient(90deg,#3a3330,#242126);color:#fff;font-weight:900" onclick="settingsLogoutFF()">SAIR DA CONTA</button><button style="width:100%;margin:5px 0;padding:12px;border:1px solid #ef444466;border-radius:5px;background:linear-gradient(90deg,#a91f25,#64151a);color:#fff;font-weight:900" onclick="askDel()">APAGAR DADOS LOCAIS</button><button style="width:100%;margin:5px 0;padding:10px;border:1px solid #ffffff20;border-radius:5px;background:#343039;color:#ddd;font-weight:800" onclick="closeM()">CANCELAR</button>`)};
+window.settingsAccountFF=function(){const nick=sv.nick||'Jogador';const modal=document.getElementById('modal');if(modal){modal.style.zIndex='100005';modal.style.position='fixed';modal.style.inset='0'}mod(`<div style="display:flex;align-items:center;gap:12px;margin-bottom:14px;padding-bottom:12px;border-bottom:1px solid #fbbf2444"><div style="width:42px;height:42px;display:grid;place-items:center;border-radius:10px;background:linear-gradient(145deg,#ffd45a,#bd7600);color:#17120a;font-size:22px">♙</div><div><h3 style="margin:0 0 4px;color:#ffcf54">CONTA</h3><small style="color:#aaa">GERENCIAMENTO DA CONTA</small></div></div><p>Conta atual: <b style="color:#ffd45a">${mlEsc(nick)}</b></p><p>UID ${Number(sv.uid)||'—'}</p><p>Tipo: <b>${window.dcAccountKind()}</b></p>${window.dcNeedsBinding()?'<button style="width:100%;padding:11px;background:#ffcf54;color:#131a29" onclick="dcLinkAccount()">VINCULAR CONTA</button>':''}<button style="width:100%;margin:5px 0;padding:12px;border:1px solid #ffffff25;border-radius:5px;background:linear-gradient(90deg,#3a3330,#242126);color:#fff;font-weight:900" onclick="settingsLogoutFF()">SAIR DA CONTA</button><button style="width:100%;margin:5px 0;padding:12px;border:1px solid #ef444466;border-radius:5px;background:linear-gradient(90deg,#a91f25,#64151a);color:#fff;font-weight:900" onclick="askDel()">APAGAR DADOS LOCAIS</button><button style="width:100%;margin:5px 0;padding:10px;border:1px solid #ffffff20;border-radius:5px;background:#343039;color:#ddd;font-weight:800" onclick="closeM()">CANCELAR</button>`)};
 window.settingsLogoutFF=function(){if(localStorage.getItem('x1cl')){cloudOut();closeSettingsFF();return}sv.nick='';save();closeM();closeSettingsFF();location.reload()};
 window.settingsTrainingFF=function(){toast('Entre no modo de treinamento pelo menu de partida.')};
 
@@ -7665,7 +7674,7 @@ function wireEye(root){root.querySelectorAll('[data-eye]').forEach(b=>{b.onclick
 function card(inner,btn){return `<div class="admc">${inner}<button type="button" class="admb" data-go>${btn}</button><div class="adm-m"></div><button type="button" class="admx" data-x>Cancelar</button></div>`}
 function msg(root,text,kind){const m=root.querySelector('.adm-m');if(!m)return;m.className='adm-m'+(kind?' '+kind:'');m.textContent=text}
 function shake(root){const c=root.querySelector('.admc');if(!c)return;c.classList.remove('adm-shake');void c.offsetWidth;c.classList.add('adm-shake')}
-function errText(r,map){if(r.data&&r.data.error==='config')return 'Servidor sem configuração: confira os Secrets e o ADM_KV no Cloudflare';if(r.status===429)return 'Muitas tentativas. Aguarde '+((r.data&&r.data.minutes)||15)+' min.';if(r.status===0)return 'Não deu para conectar ao servidor.';return map[r.status]||('Erro do servidor (código '+r.status+'). Veja o LEIA-ME-ADM.md, seção Diagnóstico.')}
+function errText(r,map){if(r.data?.error==='owner_session_required')return 'Sessão do jogo ausente. Reabra o jogo no navegador da conta de dono sem sair ou limpar dados.';if(r.data?.error==='owner_required')return 'Esta sessão não pertence ao dono autorizado.';if(r.data&&r.data.error==='config')return 'Servidor sem configuração: confira os Secrets e o ADM_KV no Cloudflare';if(r.status===429)return 'Muitas tentativas. Aguarde '+((r.data&&r.data.minutes)||15)+' min.';if(r.status===0)return 'Não deu para conectar ao servidor.';return map[r.status]||('Erro do servidor (código '+r.status+'). Veja o LEIA-ME-ADM.md, seção Diagnóstico.')}
 function overlay(id,inner,btn,handler){
  css();
  if($(id))return $(id);
@@ -12166,7 +12175,7 @@ function replaceLocal(record){
 }
 function splash(){
  const online=!!sv.dcUid,gg=sv.dcProvider==='google';
- boot.innerHTML='<div class="dcStart"></div><div class="dcVersion">v3.1.0 &nbsp; / &nbsp; BR</div><div class="dcBrand">DELFOR <i>COP</i></div>'+
+ boot.innerHTML='<div class="dcStart"></div><div class="dcVersion">v3.1.1 &nbsp; / &nbsp; BR</div><div class="dcBrand">DELFOR <i>COP</i></div>'+
  btn('tap','','<span>Toque para entrar</span>','','Toque para entrar','dcTap')+
  '<div class="dcAccount">'+(online?btn('login',gg?'':'mail',(gg?google:'')+safe(sv.nick||'Conta'),'idBtn'):sv.nick?btn('guest','person','Convidada','idBtn'):btn('google','',google+'Google','idBtn')+btn('create','mail','E-mail','idBtn')+btn('guest','person','Convidada','idBtn'))+'</div><div id="dcError" role="status" class="dcNotice"></div>';
  tell(sessionStorage.getItem('dc18.after')||'');sessionStorage.removeItem('dc18.after')
@@ -12184,7 +12193,7 @@ function form(f='create',hint=''){
  if(inHome)boot.classList.add('dcFloat');
  boot.innerHTML='<div class="dcStart"></div><div class="dcShade"><form novalidate class="dcAuth" id="dcForm">'+
  '<div class="dcFlex"><div style="margin-right:auto"><small class="kicker">Delfor Cop</small><h2>'+({guest:'Conta convidada',create:'Criar conta',nick:'Seu nome no jogo',login:'Entrar',link:'Vincular conta',finish:'Defina sua senha'})[f]+'</h2></div>'+cross('authclose')+'</div>'+
- (link||finish?'<small class="bindNote">'+safe(sv.nick)+' · UID '+safe(sv.uid||'…')+'<br>'+(finish?'Endereço confirmado. Crie sua senha para concluir.':'Mantenha seu perfil e seus itens em outros aparelhos.')+'</small>':'')+
+ (link||finish?'<small class="bindNote">'+safe(sv.nick)+' · UID '+safe(sv.uid||'…')+'<br>'+(finish?'Endereço confirmado. Crie sua senha para concluir.':'Vincule esta conta convidada ao seu e-mail. O mesmo UID, itens e progresso serão mantidos. Depois entre usando esse e-mail e senha.')+'</small>':'')+
  (reg||guest||f==='nick'?ip('Nick','Nome no jogo','text','nickname','maxlength="14"'):'')+
  (reg||login||link?ip('Email',login?'E-mail ou apelido antigo':'E-mail',login?'text':'email','username','maxlength="240" autocapitalize="none" spellcheck="false"'):'')+
  (reg||login||link||finish?ip('Pass',login?'Senha':'Senha (mín. 6 caracteres)','password',login?'current-password':'new-password','maxlength="128"'):'')+
@@ -12434,7 +12443,7 @@ async function bindEmail(email,pass,finish){
  if(u.is_anonymous&&!finish){
   localStorage.setItem(loginLink,JSON.stringify({id:z.id,method:'email',email:address}));
   const change=await auth.updateUser({email:address},here?{emailRedirectTo:returnUrl}:undefined);
-  if(change.error){if(/registered|exists|already|in use/i.test(change.error.message+' '+change.error.code))localStorage.removeItem(loginLink);throw change.error}
+  if(change.error){if(/registered|exists|already|in use|invalid email|email address is invalid|email_address_invalid|validation_failed/i.test(change.error.message+' '+change.error.code))localStorage.removeItem(loginLink);throw change.error}
   if(change.data.user?.id!==z.id)throw problem('wrong');
   u=change.data.user
  }
@@ -12449,6 +12458,8 @@ async function bindEmail(email,pass,finish){
  if(refresh.error)throw refresh.error;
  u=refresh.data.user;
  if(u?.id!==z.id||u.is_anonymous||u.email?.toLowerCase()!==address)throw problem('wrong');
+ const kept=await callAs(z,'load');
+ if(Number(kept.gid)!==Number(sv.uid)||kept.data?.dcAccount&&kept.data.dcAccount!==z.id)throw problem('wrong');
  z.user=user=u;sv.dcUid=window.dcSession=z.id;sv.dcProvider='email';
  localStorage.setItem('x1cl',JSON.stringify({id:u.id,t:Date.now()}));
  for(const k of [loginLink,guestStore,'dc.guild.guest','dc18.guest-session'])localStorage.removeItem(k);
@@ -12510,7 +12521,7 @@ async function logout(removeLocal=false){
   if(identity&&!stale&&!await cloudPush(0,1))throw problem('offline');
   const z=identity,auth=(z?.client||clSb())?.auth;
   if(z&&(await auth.getSession()).data.session?.user.id!==z.id)throw problem('wrong');
-  if(localRead(loginLink)?.method==='email'&&localRead(loginLink)?.id===sv.dcAccount&&sv.dcUid)throw problem('pending');
+  if(localRead(loginLink)?.method==='email'&&localRead(loginLink)?.id===sv.dcAccount)throw problem('pending');
   if(!removeLocal)backup();
   if(sessionStorage.getItem('apexAdm')||localStorage.getItem('apexAdm'))await fetch('/api/adm/logout',{method:'POST'}).catch(()=>{});
   if(!sv.dcUid&&!removeLocal){
@@ -15610,7 +15621,7 @@ window.dcModes15=()=>{
 </style><script id="dc14-guard">
 (()=>{
 'use strict';
-const build='DC14.1', localCode='7b0f6f63e3c2699ede30247550e6ab9085e030821c9798b00abde38887c383cd', peers=new WeakMap(),rooms=new Set();
+const build='DC14.1', localCode='d7d9ef25330c181b7f2b62e32fe9d41fa9d5c5217f253e59c85f3e9c2ec1267c', peers=new WeakMap(),rooms=new Set();
 let ready=false, halt='',sessionClient=null,lastStatus=0;
 const tNow=performance.now.bind(performance),enc=new TextEncoder();
 const knownAim=()=>[aaCalc,aaList,aimAssist,shotAssist,ray,tgt,punch,shoot,rc.intersectObjects,rc.set,cam.getWorldDirection,T.Mesh.prototype.raycast];
